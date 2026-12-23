@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Quest UI test</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">⌥ GIT&nbsp;QUEST</div>
+  <div class="level-title" id="levelTitle"></div>
+  <div class="hud">
+    <span class="badge" id="xpBadge">0 XP</span>
+    <span class="badge" id="progressBadge">0 / 12</span>
+  </div>
+</header>
+
+<div id="layout">
+  <aside id="sidebar">
+    <div class="side-head">LEVELS</div>
+    <nav id="levelList"></nav>
+  </aside>
+  <main>
+    <section id="briefBar">
+      <div id="briefText"></div>
+      <div class="brief-btns">
+        <button id="btnHint" class="btn">Hint</button>
+        <button id="btnTheory" class="btn">Theory</button>
+        <button id="btnReset" class="btn danger">Reset Level</button>
+      </div>
+    </section>
+    <section id="panels">
+      <div id="termPanel" class="panel">
+        <div class="panel-head">TERMINAL <span class="head-note" id="termBranch"></span></div>
+        <div id="termOut"></div>
+        <div id="termInputRow">
+          <span class="prompt">➜</span>
+          <input id="termInput" spellcheck="false" autocomplete="off" placeholder="type a git command… (git help)">
+        </div>
+      </div>
+      <div id="rightPanel">
+        <div id="goalsPanel" class="panel">
+          <div class="panel-head">GOALS</div>
+          <ul id="goalsList"></ul>
+        </div>
+        <div id="filesPanel" class="panel">
+          <div class="panel-head">FILES
+            <span class="head-note">click a file to edit</span>
+            <button id="btnNewFile" class="btn tiny">+ New file</button>
+          </div>
+          <div id="fileList"></div>
+          <div id="editorWrap" hidden>
+            <div id="editorName"></div>
+            <textarea id="editorArea" spellcheck="false"></textarea>
+            <div class="editor-btns">
+              <button id="btnSave" class="btn">Save</button>
+              <button id="btnCloseEditor" class="btn">Close</button>
+            </div>
+          </div>
+        </div>
+        <div id="graphPanel" class="panel">
+          <div class="panel-head">COMMIT GRAPH <span class="head-note" id="graphNote"></span></div>
+          <div id="graphScroll"><svg id="graphSvg"></svg></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" hidden>
+  <div id="modalBox">
+    <div id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <div id="modalBtns"></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script>
+window.prompt = () => 'notes.txt';
+window.confirm = () => true;
+const results = [];
+function log(ok, msg) { results.push((ok ? 'PASS ' : 'FAIL ') + msg); }
+function $(id) { return document.getElementById(id); }
+function press(cmd) {
+  $('termInput').value = cmd;
+  $('termInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+}
+</script>
+<script src="js/main.js"></script>
+<script>
+setTimeout(() => {
+  try {
+    log($('levelTitle').textContent.indexOf('First Commits') >= 0, 'boot: level 1 loaded');
+    // hit-test: invisible overlays must not block the real UI
+    const pts = [[0.5, 0.5], [0.3, 0.7], [0.7, 0.4], [0.15, 0.9]];
+    const blocked = pts.map(([fx, fy]) => {
+      const el = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+      return el ? el.id || el.className : 'none';
+    }).filter(id => id === 'modal' || id === 'toast');
+    log(blocked.length === 0, 'no invisible overlay blocks clicks: ' + (blocked.length ? blocked.join(',') : 'clear'));
+    press('git init');
+    log(document.querySelector('#goalsList .goal.done') !== null, 'L1: git init checked off goal');
+    $('btnNewFile').click();
+    log($('editorWrap').hidden === false, 'L1: new-file editor opened');
+    $('editorArea').value = 'hello world\n';
+    $('btnSave').click();
+    log(document.querySelector('#fileList .chip.untracked') !== null, 'L1: file listed as untracked');
+    press('git add .');
+    log(document.querySelector('#fileList .chip.staged') !== null, 'L1: file staged after git add');
+    press('git commit -m "first commit"');
+    log(document.querySelectorAll('#goalsList .goal.done').length === 4, 'L1: all 4 goals done');
+    log($('modal').hidden === false, 'L1: quiz modal opened on completion');
+
+    const q = LEVELS[0].quiz;
+    q.forEach((qq, i) => {
+      const r = document.querySelector(`input[name="quiz-${i}"][value="${qq.a}"]`);
+      if (r) r.checked = true;
+    });
+    const submitBtn = Array.from($('modalBtns').children).find(b => b.className.indexOf('primary') >= 0);
+    submitBtn.click();
+    log($('modal').hidden === false && Array.from($('modalBtns').children).some(b => b.textContent.indexOf('Next Level') >= 0), 'L1: quiz accepted -> celebration modal with Next Level');
+    log($('progressBadge').textContent.indexOf('1 / 12') >= 0, 'L1: progress badge = 1/12');
+
+    const nextBtn = Array.from($('modalBtns').children).find(b => b.textContent.indexOf('Next Level') >= 0);
+    nextBtn.click();
+    log($('levelTitle').textContent.indexOf('Time Machine') >= 0, 'L2: next level loaded');
+
+    press('git status');
+    press('git log');
+    log(document.querySelectorAll('#goalsList .goal.done').length === 2, 'L2: status+log goals done');
+    const row = document.querySelector('#fileList .file-row');
+    row.click();
+    $('editorArea').value = $('editorArea').value + ' // edited\n';
+    $('btnSave').click();
+    log(document.querySelectorAll('#goalsList .goal.done').length === 3, 'L2: dirty-file goal done after save');
+    press('git diff');
+    press('git add app.js');
+    press('git diff --staged');
+    log(document.querySelectorAll('#goalsList .goal.done').length === 5, 'L2: all goals done');
+    log(document.querySelectorAll('#graphSvg circle').length >= 2, 'graph: commit circles rendered');
+    log(document.querySelector('#graphSvg text') !== null, 'graph: labels rendered');
+
+    $('termInput').value = 'git stat';
+    $('termInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    log($('termInput').value.indexOf('git status') === 0, 'tab completion works');
+
+    press('git log');
+    $('termInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    log($('termInput').value === 'git log', 'arrow-up recalls last command');
+
+    $('btnReset').click();
+    log($('termOut').textContent.indexOf('Level 2') >= 0, 'reset reloads level');
+  } catch (e) {
+    log(false, 'EXCEPTION: ' + e.message + ' | ' + (e.stack || '').split('\n')[1]);
+  }
+  const pre = document.createElement('pre');
+  pre.id = 'results';
+  pre.textContent = results.join('\n');
+  document.body.appendChild(pre);
+}, 50);
+</script>
+</body>
+</html>
