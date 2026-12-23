@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Quest — learn git by playing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">⌥ GIT&nbsp;QUEST</div>
+  <div class="level-title" id="levelTitle"></div>
+  <div class="hud">
+    <span class="badge" id="xpBadge">0 XP</span>
+    <span class="badge" id="progressBadge">0 / 12</span>
+  </div>
+</header>
+
+<div id="layout">
+
+  <aside id="sidebar">
+    <div class="side-head">LEVELS</div>
+    <nav id="levelList"></nav>
+  </aside>
+
+  <main>
+    <section id="briefBar">
+      <div id="briefText"></div>
+      <div class="brief-btns">
+        <button id="btnHint" class="btn">Hint</button>
+        <button id="btnTheory" class="btn">Theory</button>
+        <button id="btnReset" class="btn danger">Reset Level</button>
+      </div>
+    </section>
+
+    <section id="panels">
+
+      <div id="termPanel" class="panel">
+        <div class="panel-head">TERMINAL <span class="head-note" id="termBranch"></span></div>
+        <div id="termOut"></div>
+        <div id="termInputRow">
+          <span class="prompt">➜</span>
+          <input id="termInput" spellcheck="false" autocomplete="off"
+                 placeholder="type a git command… (git help)">
+        </div>
+      </div>
+
+      <div id="rightPanel">
+
+        <div id="goalsPanel" class="panel">
+          <div class="panel-head">GOALS</div>
+          <ul id="goalsList"></ul>
+        </div>
+
+        <div id="filesPanel" class="panel">
+          <div class="panel-head">FILES
+            <span class="head-note">click a file to edit</span>
+            <button id="btnNewFile" class="btn tiny">+ New file</button>
+          </div>
+          <div id="fileList"></div>
+          <div id="editorWrap" hidden>
+            <div id="editorName"></div>
+            <textarea id="editorArea" spellcheck="false"></textarea>
+            <div class="editor-btns">
+              <button id="btnSave" class="btn">Save</button>
+              <button id="btnCloseEditor" class="btn">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="graphPanel" class="panel">
+          <div class="panel-head">COMMIT GRAPH
+            <span class="head-note" id="graphNote"></span>
+          </div>
+          <div id="graphScroll"><svg id="graphSvg"></svg></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" hidden>
+  <div id="modalBox">
+    <div id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <div id="modalBtns"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
